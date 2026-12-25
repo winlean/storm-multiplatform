@@ -4,7 +4,8 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     repositories {
-        if (providers.environmentVariable("GITHUB_ACTIONS").orNull != "true") {
+        val isGitHubActions = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
+        if (!isGitHubActions) {
             maven("https://mirrors.cloud.tencent.com/nexus/repository/maven-public/")
         }
         google {
@@ -13,6 +14,9 @@ pluginManagement {
                 includeGroupAndSubgroups("com.android")
                 includeGroupAndSubgroups("com.google")
             }
+        }
+        if (isGitHubActions) {
+            maven("https://maven-central.storage-download.googleapis.com/maven2")
         }
         mavenCentral()
         gradlePluginPortal()
@@ -22,7 +26,8 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        if (providers.environmentVariable("GITHUB_ACTIONS").orNull != "true") {
+        val isGitHubActions = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
+        if (!isGitHubActions) {
             maven("https://mirrors.cloud.tencent.com/nexus/repository/maven-public/")
         }
         google {
@@ -31,6 +36,9 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.android")
                 includeGroupAndSubgroups("com.google")
             }
+        }
+        if (isGitHubActions) {
+            maven("https://maven-central.storage-download.googleapis.com/maven2")
         }
         mavenCentral()
     }

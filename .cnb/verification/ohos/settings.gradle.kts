@@ -6,15 +6,19 @@
 
 pluginManagement {
     repositories {
+        val isGitHubActions = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
         maven("https://maven.eazytec-cloud.com/nexus/repository/maven-public/") {
             content {
                 includeVersionByRegex("org\\.jetbrains\\.kotlin(\\..+)?", ".*", ".+-\\d+\\.\\d+\\.\\d+-\\d+")
             }
         }
-        if (providers.environmentVariable("GITHUB_ACTIONS").orNull != "true") {
+        if (!isGitHubActions) {
             maven("https://mirrors.cloud.tencent.com/nexus/repository/maven-public/")
         }
         google()
+        if (isGitHubActions) {
+            maven("https://maven-central.storage-download.googleapis.com/maven2")
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -23,6 +27,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
+        val isGitHubActions = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
         // 被测制品：先看 staging（-PstagingRepository 可覆盖）。
         val staging = providers.gradleProperty("stagingRepository").orNull
             ?.let { file(it) }
@@ -46,10 +51,13 @@ dependencyResolutionManagement {
                 includeVersionByRegex("org\\.jetbrains\\.compose\\.annotation-internal", ".*", ".+-\\d+\\.\\d+\\.\\d+-\\d+")
             }
         }
-        if (providers.environmentVariable("GITHUB_ACTIONS").orNull != "true") {
+        if (!isGitHubActions) {
             maven("https://mirrors.cloud.tencent.com/nexus/repository/maven-public/")
         }
         google()
+        if (isGitHubActions) {
+            maven("https://maven-central.storage-download.googleapis.com/maven2")
+        }
         mavenCentral()
     }
 }
