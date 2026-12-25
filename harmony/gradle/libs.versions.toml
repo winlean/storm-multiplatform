@@ -1,0 +1,25 @@
+# 鸿蒙 fork 工具链版本目录。与主构建的 gradle/libs.versions.toml 分开维护。
+# HarmonyOS fork toolchain catalog, kept separate from the official build.
+#
+# 版本对应关系（CPF-KMP-CMP 0.2.0 线）：
+#   Kotlin                2.4.21 -> 2.4.21-0.2.0-01
+#   kotlinx-coroutines    1.11.0 -> 1.11.0-0.1.0-07
+#   kotlinx-datetime      0.8.0  -> 0.8.0-0.1.0-07
+#   androidx.sqlite       2.7.1  -> 2.7.0-0.1.0-03（鸿蒙 ABI 2.2 制品）
+#
+# Version mapping for the CPF-KMP-CMP 0.2.0 line. Upgrade all four together.
+
+[versions]
+kotlin = "2.4.21-0.2.0-01"
+kotlinx-coroutines = "1.11.0-0.1.0-07"
+kotlinx-datetime = "0.8.0-0.1.0-07"
+androidx-sqlite = "2.7.0-0.1.0-03"
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+
+[libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+androidx-sqlite-sqlite = { module = "androidx.sqlite:sqlite", version.ref = "androidx-sqlite" }
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "androidx-sqlite" }

@@ -1,0 +1,31 @@
+# storm-multiplatform 的模块清单 —— 唯一来源。
+#
+# 一行一个模块；`--no-publish` 表示不发布，`--no-ohos` 表示不构建鸿蒙镜像。
+# settings.gradle.kts（include）、build.gradle.kts（publishableModules）、
+# harmony/settings.gradle.kts（-ohos 镜像）都从这份文件读。
+#
+# One module per line; `--no-publish` marks build-only modules, `--no-ohos` skips the Harmony mirror.
+
+storm-core
+storm-client
+storm-plugin-migrations
+storm-plugin-metrics
+storm-plugin-retry
+storm-plugin-logging
+storm-plugin-pragmas
+storm-plugin-cache
+storm-plugin-observe
+storm-plugin-entity --no-ohos
+storm-driver-androidx-sqlite
+storm-driver-android-sqlite
+storm-driver-sqlite
+storm-driver-sqljs
+storm-driver-jdbc
+storm-driver-sqlx4k
+storm-dialect-postgresql
+storm-dialect-mysql
+
+storm-tests --no-publish
+storm-tests-android --no-publish
+storm-tests-mysql --no-publish
+storm-tests-postgres --no-publish

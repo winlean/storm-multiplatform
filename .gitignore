@@ -1,0 +1,18 @@
+# IDE 与本地环境
+.idea
+*.iml
+local.properties
+.DS_Store
+
+# Gradle / Kotlin 构建输出
+.gradle
+.kotlin
+**/build/
+.externalNativeBuild
+.cxx
+
+# 驱动测试产生的本地数据库文件
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

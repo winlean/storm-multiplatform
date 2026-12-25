@@ -1,0 +1,14 @@
+# 鸿蒙（ohosArm64）镜像模块 —— 唯一来源。
+#
+# 一行一个「镜像模块 → 源模块」。`storm-plugin-*` 的镜像会自动派生（`<模块>-ohos`），
+# 不需要在这里重复列举；只有名字不规则的才写在这里。
+#
+# 模块目录下不需要 build.gradle.kts 的任何配置：工具链、源码目录、依赖都由
+# harmony/build.gradle.kts 统一按源模块名推导。
+#
+# Ohos mirror -> source module. Plugin mirrors are derived automatically; only the
+# irregular names are listed here. Per-module configuration lives in harmony/build.gradle.kts.
+
+storm-core-ohos storm-core
+storm-driver-ohos storm-driver-androidx-sqlite
+storm-client-ohos storm-client

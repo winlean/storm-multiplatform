@@ -1,0 +1,166 @@
+include:
+  - https://cnb.cool/zxhhyj.com/ci-templates/-/blob/main/java.yml
+  - https://cnb.cool/zxhhyj.com/ci-templates/-/blob/main/maven.yml
+  - https://cnb.cool/zxhhyj.com/ci-templates/-/blob/main/android.yml
+  - https://cnb.cool/zxhhyj.com/ci-templates/-/blob/main/native.yml
+  - https://cnb.cool/zxhhyj.com/ci-templates/-/blob/main/ohos.yml
+
+.storm-env: &baseEnv
+  GRADLE_USER_HOME: !reference [.cnb-gradle-user-home]
+  CI_GRADLE: !reference [.cnb-gradle-command]
+  CI_MAVEN_PUBLIC_URL: !reference [.cnb-maven-public-url]
+  CI_JAVA_HOME: !reference [.cnb-oracle-jdk-home]
+  GRADLE_MAX_WORKERS: "8"
+  CI_NATIVE_DATA_DIR: !reference [.cnb-native-data-dir]
+  ROBOLECTRIC_REPO_URL: !reference [.cnb-maven-public-url]
+
+.storm-android-env: &androidEnv
+  <<: *baseEnv
+  ANDROID_HOME: !reference [.cnb-android-home]
+  CI_ANDROID_BUILD_TOOLS: 37.0.0
+  CI_ANDROID_PLATFORM_TOOLS: "true"
+
+main:
+  push:
+    - &verifyPipeline
+      name: verify
+      runner: !reference [.cnb-runner-large]
+      lock:
+        key: storm-verification
+        wait: true
+        expires: 50400
+        timeout: 7200
+      env:
+        <<: *androidEnv
+        CI_APT_PACKAGES: postgresql postgresql-client mariadb-server mariadb-client
+      docker: &docker
+        image: !reference [.cnb-image-jdk25]
+        volumes: !reference [.cnb-cache-volumes]
+      stages:
+        - !reference [.cnb-prepare-system]
+        - !reference [.cnb-prepare-oracle-jdk]
+        - !reference [.cnb-prepare-gradle]
+        - !reference [.cnb-prepare-maven]
+        - !reference [.cnb-prepare-android]
+        - name: JVM, Android host and Wasm
+          script: bash .cnb/scripts/ci/build.sh jvm
+        - name: PostgreSQL and MariaDB integration tests
+          script: bash .cnb/scripts/ci/build.sh database
+
+    - &nativePipeline
+      name: verify-native
+      runner: !reference [.cnb-runner-large]
+      lock:
+        key: storm-native-verification
+        wait: true
+        expires: 50400
+        timeout: 7200
+      env:
+        <<: *androidEnv
+        CI_APT_PACKAGES: binutils libcrypt1 libstdc++6 postgresql postgresql-client
+      docker: *docker
+      stages:
+        - !reference [.cnb-prepare-system]
+        - !reference [.cnb-prepare-oracle-jdk]
+        - !reference [.cnb-prepare-gradle]
+        - !reference [.cnb-prepare-maven]
+        - !reference [.cnb-prepare-android]
+        - !reference [.cnb-prepare-native]
+        - name: Linux x64 Native tests and arm64 link
+          env:
+            CI_STAGE_LABEL: native
+            CI_STAGE_SCRIPT: bash .cnb/scripts/ci/build.sh native
+          script: !reference [.cnb-run-with-heartbeat]
+
+    - &windowsPipeline
+      name: verify-windows
+      runner: !reference [.cnb-runner-large]
+      lock:
+        key: storm-windows-verification
+        wait: true
+        expires: 50400
+        timeout: 7200
+      env:
+        <<: *androidEnv
+        CI_APT_PACKAGES: binutils libstdc++6
+      docker: *docker
+      stages:
+        - !reference [.cnb-prepare-system]
+        - !reference [.cnb-prepare-oracle-jdk]
+        - !reference [.cnb-prepare-gradle]
+        - !reference [.cnb-prepare-maven]
+        - !reference [.cnb-prepare-android]
+        - !reference [.cnb-prepare-native]
+        - name: Cross-compile and link MinGW targets
+          env:
+            CI_STAGE_LABEL: windows
+            CI_STAGE_SCRIPT: bash .cnb/scripts/ci/windows.sh
+          script: !reference [.cnb-run-with-heartbeat]
+
+    - &ohosPipeline
+      name: verify-ohos
+      runner: !reference [.cnb-runner-large]
+      lock:
+        key: storm-ohos-verification
+        wait: true
+        expires: 50400
+        timeout: 7200
+      env:
+        <<: *baseEnv
+        CI_APT_PACKAGES: binutils libstdc++6 libatomic1 zlib1g
+        CI_OHOS_DATA_DIR: !reference [.cnb-ohos-data-dir]
+        CI_OHOS_CATALOG: harmony/gradle/libs.versions.toml
+      docker: *docker
+      stages:
+        - !reference [.cnb-prepare-system]
+        - !reference [.cnb-prepare-oracle-jdk]
+        - !reference [.cnb-prepare-gradle]
+        - !reference [.cnb-prepare-maven]
+        - !reference [.cnb-prepare-ohos]
+        - name: HarmonyOS KLIBs and published-coordinate consumer
+          env:
+            CI_STAGE_LABEL: ohos
+            CI_STAGE_SCRIPT: bash .cnb/scripts/ci/ohos.sh
+          script: !reference [.cnb-run-with-heartbeat]
+
+  pull_request:
+    - <<: *verifyPipeline
+      docker: &readonlyDocker
+        image: !reference [.cnb-image-jdk25]
+        volumes: !reference [.cnb-cache-volumes-readonly]
+    - <<: *nativePipeline
+      docker: *readonlyDocker
+    - <<: *windowsPipeline
+      docker: *readonlyDocker
+    - <<: *ohosPipeline
+      docker: *readonlyDocker
+
+"v*":
+  tag_push:
+    - name: maven-release
+      runner: !reference [.cnb-runner-large]
+      lock:
+        key: storm-maven-release
+        wait: true
+        expires: 50400
+        timeout: 7200
+      env:
+        <<: *androidEnv
+        CI_APT_PACKAGES: postgresql postgresql-client mariadb-server mariadb-client binutils libcrypt1 libstdc++6 libatomic1 zlib1g
+        CI_OHOS_DATA_DIR: !reference [.cnb-ohos-data-dir]
+        CI_OHOS_CATALOG: harmony/gradle/libs.versions.toml
+        MAVEN_REPO_URL: !reference [.cnb-maven-repo-url]
+      docker: *docker
+      stages:
+        - !reference [.cnb-prepare-system]
+        - !reference [.cnb-prepare-oracle-jdk]
+        - !reference [.cnb-prepare-gradle]
+        - !reference [.cnb-prepare-maven]
+        - !reference [.cnb-prepare-android]
+        - !reference [.cnb-prepare-native]
+        - !reference [.cnb-prepare-ohos]
+        - name: Verify all platforms and publish Maven release
+          env:
+            CI_STAGE_LABEL: release
+            CI_STAGE_SCRIPT: bash .cnb/scripts/ci/build.sh release
+          script: !reference [.cnb-run-with-heartbeat]
