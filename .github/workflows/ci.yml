@@ -16,7 +16,6 @@ jobs:
     name: JVM, Android, Wasm & Consumer
     runs-on: ubuntu-latest
     env:
-      CI_JAVA_HOME: ${{ env.JAVA_HOME }}
       GRADLE_MAX_WORKERS: '4'
     steps:
       - name: Checkout
