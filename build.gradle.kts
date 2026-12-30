@@ -1,3 +1,4 @@
+import com.zxhhyj.level.gradle.LevelExtension
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 
 plugins {
@@ -7,6 +8,36 @@ plugins {
     alias(libs.plugins.maven.publish) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.dokka)
+    alias(libs.plugins.level) apply false
+}
+
+subprojects {
+    val attachLevel: () -> Unit = {
+        if (!plugins.hasPlugin("com.zxhhyj.level")) {
+            apply(plugin = "com.zxhhyj.level")
+            dependencies {
+                add("levelImplementation", libs.level.rule.noSwallowCancellation)
+                add("levelImplementation", libs.level.rule.noGlobalScope)
+                add("levelImplementation", libs.level.rule.nonCancellableCleanup)
+                add("levelImplementation", libs.level.rule.noCatchThrowable)
+                add("levelImplementation", libs.level.rule.noDivByZero)
+                add("levelImplementation", libs.level.rule.requireAndCheck)
+            }
+
+            extensions.configure<LevelExtension>("level") {
+                rules {
+                    enable("com.zxhhyj.level.rules.coroutines.NoSwallowCancellationRule.noSwallowCancellation")
+                    enable("com.zxhhyj.level.rules.coroutines.NoGlobalScopeRule.noGlobalScope")
+                    enable("com.zxhhyj.level.rules.coroutines.NonCancellableCleanupRule.nonCancellableCleanup")
+                    enable("com.zxhhyj.level.rules.safety.NoCatchThrowableRule.noCatchThrowable")
+                    enable("com.zxhhyj.level.rules.safety.NoDivByZeroRule.noDivByZero")
+                    enable("com.zxhhyj.level.rules.safety.RequireAndCheckRule.requireAndCheck")
+                }
+            }
+        }
+    }
+    plugins.withId("org.jetbrains.kotlin.multiplatform") { attachLevel() }
+    plugins.withId("org.jetbrains.kotlin.jvm") { attachLevel() }
 }
 
 // 模块清单只有一份（gradle/storm-modules.txt），这里只读，不再重复列举。

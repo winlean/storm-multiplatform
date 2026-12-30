@@ -1,3 +1,8 @@
+@file:Suppress("level:noSwallowCancellation")
+
+// 事务完成处理需先捕获驱动调用结果（含取消）以决定提交/回滚，再由外层在调度器返回时抛出优先失败，故此处有意统一处理 CancellationException。
+// Transaction completion must capture the driver outcome (including cancellation) to decide commit/rollback and then rethrow priority failures; CancellationException is intentionally handled here.
+
 package com.zxhhyj.storm.database
 
 import com.zxhhyj.storm.ExperimentalStormApi
@@ -230,7 +235,7 @@ public open class ReadWriteDatabase internal constructor(
             check(transaction.active.load()) { "The transaction has already ended." }
             var job = coroutineContext[Job]
             while (job != null && job !== transaction.owner) job = job.parent
-            check(job != null) { "Transaction context cannot be used by a detached coroutine." }
+            if (job == null) throw IllegalStateException("Transaction context cannot be used by a detached coroutine.")
         }
 
     /** 当前协程是否处在本数据库的事务内。 Whether this coroutine is currently inside a transaction on this database. */
@@ -670,7 +675,13 @@ public suspend fun openReadWriteDatabase(
         }
         return ReadWriteDatabase(config.resolveDriver(), config).initialize()
     } catch (failure: Throwable) {
-        closeFailedDriver(driver, failure)
+        try {
+            withContext(NonCancellable) { driver.closeAsync() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (closeError: Exception) {
+            failure.addSuppressed(closeError)
+        }
         throw failure
     }
 }
@@ -787,15 +798,15 @@ public suspend fun openReadWriteDatabase(block: ReadWriteDatabaseBuilder.() -> U
     try {
         return builder.apply(block).build()
     } catch (failure: Throwable) {
-        builder.driver?.let { closeFailedDriver(it, failure) }
+        builder.driver?.let { driver ->
+            try {
+                withContext(NonCancellable) { driver.closeAsync() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (closeError: Exception) {
+                failure.addSuppressed(closeError)
+            }
+        }
         throw failure
-    }
-}
-
-private suspend fun closeFailedDriver(driver: StormDriver, failure: Throwable) {
-    try {
-        withContext(NonCancellable) { driver.closeAsync() }
-    } catch (closeError: Throwable) {
-        failure.addSuppressed(closeError)
     }
 }

@@ -1,3 +1,8 @@
+@file:Suppress("level:noCatchThrowable")
+
+// 会话收尾既要捕获任意清理失败又保留主异常，清理异常以 suppressed 形式附加。
+// Session teardown captures any cleanup failure while preserving the primary exception, attaching cleanup errors as suppressed.
+
 package com.zxhhyj.storm.driver.sqlite
 
 import com.zxhhyj.storm.database.Database

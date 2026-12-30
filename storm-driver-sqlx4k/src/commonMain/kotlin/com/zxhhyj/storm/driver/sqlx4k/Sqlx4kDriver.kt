@@ -1,3 +1,8 @@
+@file:Suppress("level:noCatchThrowable", "level:noSwallowCancellation", "level:nonCancellableCleanup")
+
+// SQLx4k 事务/连接收口必须在取消后仍完成回滚与释放，并聚合清理阶段的任意 Throwable 作为 suppressed，不能掩盖原始失败。
+// SQLx4k transaction/connection cleanup must finish rollback and release after cancellation and aggregate any cleaning Throwable as suppressed without masking the primary failure.
+
 package com.zxhhyj.storm.driver.sqlx4k
 
 import com.zxhhyj.storm.database.TransactionOptions

@@ -1,3 +1,8 @@
+@file:Suppress("level:noCatchThrowable", "level:noSwallowCancellation", "level:nonCancellableCleanup")
+
+// 测试代码需要捕获任意异常以断言失败路径、并发结果与跨驱动行为，故在测试文件统一局部豁免这三条规则。
+// Test code catches arbitrary exceptions to assert failure paths, concurrency outcomes, and cross-driver behavior; these three rules are locally suppressed in test files.
+
 package com.zxhhyj.storm.driver.sqlx4k
 
 import com.zxhhyj.storm.database.TransactionIsolation

@@ -1,3 +1,8 @@
+@file:Suppress("level:noCatchThrowable", "level:noSwallowCancellation")
+
+// SQLite 事务收口需聚合清理阶段的任意 Throwable 作为 suppressed，且不得在取消时跳过回滚/释放。
+// SQLite transaction cleanup must aggregate any cleaning Throwable as suppressed and must not skip rollback/release on cancellation.
+
 package com.zxhhyj.storm.driver.sqlite
 
 import com.zxhhyj.storm.database.TransactionIsolation

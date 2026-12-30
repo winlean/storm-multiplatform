@@ -153,6 +153,7 @@ private fun powerOfTen(exponent: Int): Long {
 }
 
 private fun checkedScale(value: Long, factor: Long): Long {
+    if (factor == 0L) throw ArithmeticException("Decimal scale factor must not be zero")
     if (value > Long.MAX_VALUE / factor || value < Long.MIN_VALUE / factor) {
         throw ArithmeticException("Decimal overflow")
     }

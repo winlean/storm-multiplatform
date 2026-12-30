@@ -268,6 +268,9 @@ public class StormClient(
      * When a plugin's `onOpen` fails, the plugins opened so far are closed and the database is
      * closed before the failure propagates.
      */
+    // 插件装配失败时清理已打开插件与数据库，清理失败只能附加为 suppressed，不能盖掉根因异常，因此需捕获所有 Throwable。
+    // When plugin assembly fails, close cleanup failures must be attached as suppressed so the root failure is preserved; every Throwable is caught on purpose.
+    @Suppress("level:noCatchThrowable")
     public suspend fun open(): ReadWriteDatabase {
         check(!closed) { "StormClient is closed; create a new StormClient to open a database." }
         check(database == null) {

@@ -41,7 +41,7 @@ public suspend fun <T> retryOnTransient(
             return block()
         } catch (cancellation: CancellationException) {
             throw cancellation
-        } catch (failure: Throwable) {
+        } catch (failure: Exception) {
             val retryable = failure is Retryable
             if (!retryable || attempt >= maxAttempts) throw failure
 

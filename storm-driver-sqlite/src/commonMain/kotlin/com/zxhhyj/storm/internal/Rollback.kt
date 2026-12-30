@@ -1,3 +1,8 @@
+@file:Suppress("level:noCatchThrowable")
+
+// 回滚绝不能掩盖原始失败，回滚自身的任意 Throwable 需作为 suppressed 挂到原始异常上。
+// Rollback must never mask the primary failure; any rollback Throwable is attached to it as suppressed.
+
 package com.zxhhyj.storm.internal
 
 /**
