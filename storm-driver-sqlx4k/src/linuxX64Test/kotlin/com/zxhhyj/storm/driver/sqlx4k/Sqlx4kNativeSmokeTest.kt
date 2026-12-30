@@ -15,6 +15,7 @@ import io.github.smyrgeorge.sqlx4k.postgres.PostgreSQL
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toKString
 import platform.posix.getenv
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -93,7 +94,12 @@ class Sqlx4kNativeSmokeTest {
             assertEquals("native", row[Item.name])
             assertEquals(1L, db.form(Item).selectAll().count())
         } finally {
-            runCatching { db.execSQL("DROP TABLE IF EXISTS ${Item.tableName};") }
+            try {
+                db.execSQL("DROP TABLE IF EXISTS ${Item.tableName};")
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+            }
             db.close()
         }
     }
@@ -138,7 +144,12 @@ class Sqlx4kNativeSmokeTest {
             assertEquals("a@b.c", row[Token.value])
             assertEquals(null, row.getOrNull(Bearer.note))
         } finally {
-            runCatching { db.execSQL("DROP TABLE IF EXISTS ${Token.tableName}, ${Bearer.tableName};") }
+            try {
+                db.execSQL("DROP TABLE IF EXISTS ${Token.tableName}, ${Bearer.tableName};")
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+            }
             db.close()
         }
     }
@@ -180,7 +191,12 @@ class Sqlx4kNativeSmokeTest {
             assertEquals(null, row.getOrNull(VerifyCode.consumedAt))
             assertEquals(0, row[VerifyCode.attempts])
         } finally {
-            runCatching { db.execSQL("DROP TABLE IF EXISTS ${VerifyCode.tableName};") }
+            try {
+                db.execSQL("DROP TABLE IF EXISTS ${VerifyCode.tableName};")
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+            }
             db.close()
         }
     }
@@ -202,7 +218,12 @@ class Sqlx4kNativeSmokeTest {
                 assertEquals("cross-thread", db.form(Item).selectAll().first()[Item.name])
             }
         } finally {
-            runCatching { db.execSQL("DROP TABLE IF EXISTS ${Item.tableName};") }
+            try {
+                db.execSQL("DROP TABLE IF EXISTS ${Item.tableName};")
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+            }
             db.close()
         }
     }
